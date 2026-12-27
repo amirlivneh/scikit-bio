@@ -211,7 +211,7 @@ class IterableSource(IOSource):
 
 class GzipCompressor(Compressor):
     name = "gzip"
-    streamable = True
+    streamable = False
 
     def can_read(self):
         return self.file.peek(2)[:2] == b"\x1f\x8b"

@@ -285,9 +285,9 @@ def _flush_compressor(file, before_file):
         # write more to it.
         and file._before_file is before_file
     ):
-        # Some formats like BZ2 compress the entire file, and so they will
-        # only flush once they have been closed. These kinds of files do not
-        # close their underlying buffer, but only testing can prove that...
+        # Gzip and BZ2 only write the end of the compressed data once they
+        # have been closed. These kinds of files do not close their underlying
+        # buffer, but only testing can prove that...
         file.raw.close()
 
 

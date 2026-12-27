@@ -1697,6 +1697,11 @@ class TestWrite(RegistryTest):
         with io.open(fp, mode='rb') as fh:
             self.assertEqual(b'a\nb\nc\n', fh.read())
 
+        self.registry.write(obj, format='format1', into=fp, compression='gzip')
+
+        with gzip.open(fp) as fh:
+            self.assertEqual(b'a\nb\nc\n', fh.read())
+
     def test_io_kwargs_passed(self):
         format1 = self.registry.create_format('format1', encoding='ascii')
 
@@ -1723,6 +1728,14 @@ class TestWrite(RegistryTest):
             self.assertEqual(expected, fh.read())
 
         self.assertEqual(expected, f.getvalue())
+
+        # The second write to f requires that the first one leaves it open.
+        f = io.BytesIO()
+        for into in fp, f, f:
+            self.registry.write(obj, format='format1', into=into, compression='gzip', newline='\n')
+        with gzip.open(fp) as fh:
+            self.assertEqual(b'a\nb\nc\n', fh.read())
+        self.assertEqual(b'a\nb\nc\n' * 2, gzip.decompress(f.getvalue()))
 
     def test_write_repeatedly_to_compressed_file(self):
         format1 = self.registry.create_format('format1')
